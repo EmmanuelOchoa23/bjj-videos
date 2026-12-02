@@ -121,6 +121,12 @@ const EN = {
   'Qué querés practicar ese día…': 'What you want to practice that day…',
   'Ej: Siempre cerrar las rodillas en el triángulo.': 'E.g. Always squeeze the knees in the triangle.',
 
+  // --- Técnicas sin video ---
+  'Link de YouTube o Instagram (opcional)': 'YouTube or Instagram link (optional)',
+  'Si todavía no tenés el video, dejalo vacío y agregalo después con “Editar”.': 'If you don’t have the video yet, leave it empty and add it later with “Edit”.',
+  'Todavía sin video': 'No video yet', '+ Agregar video': '+ Add video',
+  'Sin video, escribí al menos un título o el nombre de la técnica.': 'Without a video, type at least a title or the technique name.',
+
   // --- Minuto de inicio y flechas ---
   'El video empieza en': 'Video starts at', 'min': 'min', 'seg': 'sec', 'Minutos': 'Minutes', 'Segundos': 'Seconds',
   'Texto de la flecha': 'Arrow text', 'Cuándo se usa': 'When to use it', 'Quitar texto': 'Remove text',

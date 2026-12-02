@@ -536,7 +536,9 @@ function init() {
         <span class="mk">${c.fav ? '⭐' : ''}${c.prac ? '🔁' : ''}${c.train ? '🥋' : ''}</span><span class="chev">▸</span>
       </button>
       ${open ? `<div class="body">
-        ${c.ig
+        ${!hasVideo(c)
+          ? `<div class="novid"><span>🎬 ${t('Todavía sin video')}</span><button data-edit="${c.id}">${t('+ Agregar video')}</button></div>`
+          : c.ig
           ? `<button class="th ig" data-play="${c.id}" aria-label="${t('Ver video de Instagram')}"><span class="igl">Instagram</span><span class="pl">▶</span></button>`
           : `<button class="th" data-play="${c.id}" aria-label="${t('Ver video')}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${c.yt}/mqdefault.jpg"><span class="pl">▶</span>${c.start ? `<span class="t">${t('desde {t}', { t: fmtT(c.start) })}</span>` : ''}</button>`}
         <div><span class="badge">${GI[c.gi] || 'Gi'}</span>${c.ig ? ' <span class="badge">Instagram</span>' : ''}</div>
@@ -545,7 +547,7 @@ function init() {
           <button class="tg ${c.fav ? 'on' : ''}" data-tg="fav" data-id="${c.id}" title="${t('Favorito')}">⭐</button>
           <button class="tg ${c.prac ? 'on' : ''}" data-tg="prac" data-id="${c.id}" title="${t('Por practicar')}">🔁</button>
           <button class="tg ${c.train ? 'on' : ''}" data-tg="train" data-id="${c.id}" title="${t('Entrenando')}">🥋</button>
-          <button data-clip="${c.id}" title="${t('Guardar otra técnica del mismo video')}">${t('+ Recorte')}</button>
+          ${hasVideo(c) ? `<button data-clip="${c.id}" title="${t('Guardar otra técnica del mismo video')}">${t('+ Recorte')}</button>` : ''}
           <button class="r" data-edit="${c.id}">${t('Editar')}</button>
           <button data-del="${c.id}" title="${t('Borrar')}">🗑</button>
         </div>
@@ -723,10 +725,13 @@ function init() {
 
   $('#f').onsubmit = async e => {
     e.preventDefault();
-    const v = parseVideo($('#url').value, getStart('start'));
+    // El video es opcional: sin link se guarda la técnica igual y el video se agrega después
+    const url = $('#url').value.trim();
+    const v = url ? parseVideo(url, getStart('start')) : { yt: null, ig: null, start: 0 };
     if (!v) return alert(t('Ese link no parece de YouTube ni de Instagram.'));
     if (!$('#pos').value) return alert(t('Elegí o creá una posición (botón +).'));
     if (v.ig && !$('#title').value.trim()) return alert(t('Los videos de Instagram no traen título: escribí uno.'));
+    if (!url && !$('#title').value.trim() && !$('#tec').value.trim()) return alert(t('Sin video, escribí al menos un título o el nombre de la técnica.'));
     const d = {
       ...v, title: $('#title').value.trim(), ytTitle: v.yt ? ($('#yttitle').dataset.v || '') : '',
       pos: $('#pos').value, act: $('#act').value, tec: $('#tec').value.trim(),
@@ -895,7 +900,7 @@ function init() {
     $('#ndvia').value = node?.via || '';
     $('#ndname').value = node?.name || '';
     $('#nddesc').value = node?.desc || '';
-    $('#ndclip').innerHTML = `<option value="">${t('— ninguno —')}</option>` + [...data.clips]
+    $('#ndclip').innerHTML = `<option value="">${t('— ninguno —')}</option>` + data.clips.filter(hasVideo)
       .sort((a, b) => (a.title || a.ytTitle || '').localeCompare(b.title || b.ytTitle || ''))
       .map(c => `<option value="${c.id}">${esc(c.title || c.ytTitle || t('Sin título'))}${c.tec ? ' · ' + esc(c.tec) : ''}</option>`).join('');
     $('#ndurl').value = node ? videoUrl(node) : '';

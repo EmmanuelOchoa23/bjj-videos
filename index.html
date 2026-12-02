@@ -9,12 +9,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1014">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png?v=16">
-<link rel="apple-touch-icon" href="icon-192.png?v=16">
+<link rel="icon" href="icon-192.png?v=17">
+<link rel="apple-touch-icon" href="icon-192.png?v=17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -193,8 +193,9 @@
 <dialog id="ed">
   <form method="dialog" id="f">
     <h3 id="edt">Agregar técnica</h3>
-    <label for="url">Link de YouTube o Instagram</label>
-    <input id="url" required inputmode="url" placeholder="https://youtu.be/... o https://instagram.com/reel/...">
+    <label for="url">Link de YouTube o Instagram (opcional)</label>
+    <input id="url" inputmode="url" placeholder="https://youtu.be/... o https://instagram.com/reel/...">
+    <div class="mut small">Si todavía no tenés el video, dejalo vacío y agregalo después con “Editar”.</div>
     <label for="title">Tu título</label>
     <input id="title" placeholder="Ej: Triángulo desde guardia cerrada – detalle de la cadera">
     <div class="mut small" id="yttitle"></div>
@@ -320,7 +321,8 @@
 <!-- Reproductor -->
 <dialog id="pl">
   <div id="plc"></div>
-  <h3 id="plt"></h3>
+  <!-- autofocus en el título: al abrir, el foco no va al cuadro de notas (así no sale el teclado) -->
+  <h3 id="plt" tabindex="-1" autofocus></h3>
   <div class="mut small" id="plp"></div>
   <label for="pln" id="plnl">Notas</label>
   <textarea id="pln" rows="3" placeholder="Escribí tus notas…"></textarea>
@@ -332,6 +334,6 @@
 </dialog>
 
 <div id="toast"></div>
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>

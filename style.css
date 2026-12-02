@@ -315,3 +315,9 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 /* Reproductor de YouTube armado con la API: mantener 16:9 */
 #plc iframe:not(.ig){height:auto;aspect-ratio:16/9}
 #ytp{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+
+/* Título del reproductor: recibe el foco al abrir, sin marco */
+#plt:focus{outline:none}
+/* Técnica sin video */
+.novid{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:10px;border:1px dashed var(--bd);background:var(--bg2);color:var(--mut);font-size:14px}
+.novid button{padding:6px 12px;font-size:13px}
