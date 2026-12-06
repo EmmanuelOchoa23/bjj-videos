@@ -410,3 +410,12 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 /* Botones con ícono: contenido centrado exacto */
 .act button,.person .pb button,#cdel,.medit{display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .act .ico,.person .pb .ico{vertical-align:0}
+
+/* Texto largo de una flecha: tarjeta intermedia entre dos técnicas */
+.vcard{position:absolute;box-sizing:border-box;padding:7px 10px;border-radius:10px;border:1px dashed #3a56b0;background:var(--acbg);color:#c9d6ff;font:italic 11.5px/15px var(--font);text-align:center;white-space:pre-wrap;word-break:break-word;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vcard:hover{border-color:var(--ac)}
+.vcard:active{transform:scale(.98)}
+
+/* Encabezado en pantallas medianas: nada se parte en dos renglones */
+.brandbtn span,.tabs button,#add{white-space:nowrap}
+@media(min-width:761px) and (max-width:1080px){.brandbtn span{display:none}.tabs button{padding:6px 10px}}

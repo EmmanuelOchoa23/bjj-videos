@@ -830,6 +830,12 @@ function init() {
 
   /* --- diagrama de árbol --- */
   const NW = 160, NH = 72, GX = 22, GY = 78;
+  /* Texto de flecha largo: en vez de una etiqueta que se corta, se dibuja como una tarjeta intermedia
+     (flecha → tarjeta con el texto → flecha → técnica siguiente). LONG = letras que entran en la etiqueta corta. */
+  const LONG = 24, LGAP = 30;
+  const viaLong = n => (n.via || '').length > LONG;
+  // Alto estimado de la tarjeta: ~20 letras por línea a 11.5 px en 160 px de ancho
+  const viaH = n => 16 + 15 * String(n.via || '').split('\n').reduce((k, p) => k + Math.max(1, Math.ceil(p.length / 20)), 0);
   function drawDiagram(c) {
     const nodes = c.nodes;
     const kids = id => nodes.filter(n => n.parent === id);
@@ -841,20 +847,39 @@ function init() {
       if (!ch.length) pos[n.id] = { x: nextX++, d };
       else { ch.forEach(k => lay(k, d + 1)); pos[n.id] = { x: (pos[ch[0].id].x + pos[ch[ch.length - 1].id].x) / 2, d }; }
     })(nodes.find(n => n.parent == null), 0);
-    const px = id => pos[id].x * (NW + GX), py = id => pos[id].d * (NH + GY);
-    const W = nextX * (NW + GX) - GX, H = (maxD + 1) * (NH + GY) - GY;
+    // Alto de cada franja entre la fila d y la d+1: normal, o más alta si alguna flecha de ese nivel tiene texto largo
+    const labH = [], gapH = [];
+    for (let d = 0; d < maxD; d++) {
+      const longs = nodes.filter(n => pos[n.id] && pos[n.id].d === d + 1 && n.parent != null && viaLong(n));
+      labH[d] = longs.length ? Math.max(...longs.map(viaH)) : 0;
+      gapH[d] = labH[d] ? labH[d] + 2 * LGAP : GY;
+    }
+    const rowY = [0];
+    for (let d = 1; d <= maxD; d++) rowY[d] = rowY[d - 1] + NH + gapH[d - 1];
+    const px = id => pos[id].x * (NW + GX), py = id => rowY[pos[id].d];
+    const W = nextX * (NW + GX) - GX, H = rowY[maxD] + NH;
+    const arrowHead = (x, y) => `<path d="M${x - 5},${y - 7} L${x},${y} L${x + 5},${y - 7}"/>`;
 
     let paths = '', labels = '', boxes = '';
     for (const n of nodes) {
       if (!pos[n.id]) continue;
       const x = px(n.id), y = py(n.id), root = n.parent == null;
       if (!root && pos[n.parent]) {
-        const x1 = px(n.parent) + NW / 2, y1 = py(n.parent) + NH, x2 = x + NW / 2, y2 = y, my = (y1 + y2) / 2;
-        paths += `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/><path d="M${x2 - 5},${y2 - 7} L${x2},${y2} L${x2 + 5},${y2 - 7}"/>`;
-        // El texto de la flecha se toca para editarlo; si no tiene, aparece un "+ texto" discreto
-        labels += n.via
-          ? `<button class="via" data-via="${n.id}" style="left:${x2}px;top:${my + 6}px" title="${t('Editar texto de la flecha')}">${esc(n.via)}</button>`
-          : `<button class="via add" data-via="${n.id}" style="left:${x2}px;top:${my + 6}px" title="${t('Agregar texto a la flecha')}">${t('+ texto')}</button>`;
+        const x1 = px(n.parent) + NW / 2, y1 = py(n.parent) + NH, x2 = x + NW / 2, y2 = y;
+        if (viaLong(n)) {
+          // flecha → tarjeta con el texto (en la columna de la técnica siguiente) → flecha
+          const d = pos[n.parent].d, lh = viaH(n), ly = y1 + LGAP + (labH[d] - lh) / 2, lm = (y1 + ly) / 2;
+          paths += `<path d="M${x1},${y1} C${x1},${lm} ${x2},${lm} ${x2},${ly}"/>${arrowHead(x2, ly)}`;
+          paths += `<path d="M${x2},${ly + lh} L${x2},${y2}"/>${arrowHead(x2, y2)}`;
+          labels += `<button class="vcard" data-via="${n.id}" style="left:${x}px;top:${ly}px;width:${NW}px;min-height:${lh}px" title="${t('Editar texto de la flecha')}">${esc(n.via)}</button>`;
+        } else {
+          const my = (y1 + y2) / 2;
+          paths += `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>${arrowHead(x2, y2)}`;
+          // El texto corto de la flecha se toca para editarlo; si no tiene, aparece un "+ texto" discreto
+          labels += n.via
+            ? `<button class="via" data-via="${n.id}" style="left:${x2}px;top:${my + 6}px" title="${t('Editar texto de la flecha')}">${esc(n.via)}</button>`
+            : `<button class="via add" data-via="${n.id}" style="left:${x2}px;top:${my + 6}px" title="${t('Agregar texto a la flecha')}">${t('+ texto')}</button>`;
+        }
       }
       boxes += `<div class="node ${root ? 'root' : ''}" style="left:${x}px;top:${y}px">
         <div class="nm" title="${esc(n.name)}">${esc(n.name)}</div>
