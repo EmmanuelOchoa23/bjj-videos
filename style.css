@@ -160,8 +160,9 @@ main{flex:1;min-width:0}
 .diagram{position:relative;overflow:auto;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);height:calc(100vh - 200px);min-height:320px;-webkit-overflow-scrolling:touch;
   background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:18px 18px}
 .canvas{position:relative;margin:20px}
-.canvas svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.canvas path{fill:none;stroke:var(--line);stroke-width:2}
+/* Solo el SVG de las flechas (hijo directo del lienzo); los íconos de los botones no */
+.canvas > svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.canvas > svg path{fill:none;stroke:var(--line);stroke-width:2}
 .node{position:absolute;width:160px;height:72px;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;box-shadow:0 4px 14px #0006}
 .node.root{background:var(--root);color:var(--rootx);border-color:#4a72e0}
 .node .nm{font-weight:600;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -358,7 +359,7 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 
 /* ===== Íconos de línea (reemplazan a los emojis) ===== */
 .ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.2em;flex-shrink:0}
-[data-ic]{display:inline-flex;align-items:center}
+[data-ic]{display:inline-flex;align-items:center;justify-content:center}
 /* barra de abajo y pestañas */
 .bottomnav .ti,.tabs .ti{filter:none!important;opacity:1!important}
 .bottomnav .ti .ico{width:23px;height:23px}
@@ -366,7 +367,7 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 .bottomnav button.on .ti{color:var(--ac)}
 .tabs .ti .ico{width:17px;height:17px}
 /* tarjetas del inicio */
-.hic{color:#9fb6ff}
+.hic{color:#9fb6ff;display:grid;place-items:center}
 .hic .ico{width:24px;height:24px}
 /* selector de tipo (notas y "en mente") */
 .kinds .ki{filter:none!important;opacity:1!important;color:var(--mut)}
@@ -406,3 +407,6 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 #cdel .ico,.medit .ico{width:16px;height:16px}
 #yt{display:inline-flex;align-items:center;gap:4px}
 #yt .ico{width:15px;height:15px}
+/* Botones con ícono: contenido centrado exacto */
+.act button,.person .pb button,#cdel,.medit{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.act .ico,.person .pb .ico{vertical-align:0}
