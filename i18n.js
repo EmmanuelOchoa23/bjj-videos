@@ -121,6 +121,21 @@ const EN = {
   'Qué querés practicar ese día…': 'What you want to practice that day…',
   'Ej: Siempre cerrar las rodillas en el triángulo.': 'E.g. Always squeeze the knees in the triangle.',
 
+  // --- Mantener en mente (Keep in mind) ---
+  'Mantener en mente': 'Keep in mind', 'En mente': 'In mind', 'Ubicación': 'Location',
+  '{n} tarjeta': '{n} card', '{n} tarjetas': '{n} cards', 'Lo que querés tener presente, por posición': 'What you want to keep in mind, by position',
+  '{n} elemento': '{n} item', '{n} elementos': '{n} items', 'Vacía': 'Empty',
+  '(técnica borrada)': '(deleted technique)', '(combo borrado)': '(deleted combo)', 'Sin descripción.': 'No description.',
+  'Esta tarjeta está vacía. Tocá “+ Agregar” para sumar tarjetas, técnicas, combos o notas.': 'This card is empty. Tap “+ Add” to add cards, techniques, combos or notes.',
+  'Armá tus tarjetas (por ejemplo Side control o Guardia cerrada) y adentro poné lo que querés tener presente.': 'Create your cards (for example Side control or Closed guard) and put inside what you want to keep in mind.',
+  '+ Agregar': '+ Add', 'Tarjeta': 'Card', 'Combo': 'Combo', 'De mis guardados': 'From my saved', 'Nuevo': 'New', 'Elegí': 'Pick', 'Nombre': 'Name',
+  'Elegí una de tus técnicas': 'Pick one of your techniques', 'Elegí uno de tus combos': 'Pick one of your combos',
+  'Todavía no tenés técnicas guardadas': 'You have no saved techniques yet', 'Todavía no tenés combos guardados': 'You have no saved combos yet',
+  'Nombre de la tarjeta': 'Card name', 'Nombre del combo': 'Combo name', 'Ej: Side control': 'E.g. Side control', 'Ej: Kimura': 'E.g. Kimura',
+  'Ej: Raspada y pasaje': 'E.g. Sweep and pass', 'Descripción (opcional)': 'Description (optional)', 'En: {p}': 'In: {p}',
+  'Elegí una opción de la lista, o tocá “Nuevo”.': 'Pick an option from the list, or tap “New”.', 'Escribí un nombre.': 'Type a name.', 'Escribí la nota.': 'Type the note.',
+  '¿Borrar "{n}" y los {k} elementos que tiene adentro? Tus técnicas y combos guardados no se borran.': 'Delete "{n}" and the {k} items inside it? Your saved techniques and combos are not deleted.',
+
   // --- Técnicas sin video ---
   'Link de YouTube o Instagram (opcional)': 'YouTube or Instagram link (optional)',
   'Si todavía no tenés el video, dejalo vacío y agregalo después con “Editar”.': 'If you don’t have the video yet, leave it empty and add it later with “Edit”.',

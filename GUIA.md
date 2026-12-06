@@ -48,5 +48,6 @@ Después, en Firebase → Authentication → **Configuración → Dominios autor
 - **Combos**: árbol desde una posición; cada cuadrito tiene 📝 descripción, ▶ video (YouTube o Instagram), ✎ editar y ＋ técnica siguiente.
 - **Inicio**: pantalla principal con tu próximo recordatorio y accesos a Técnicas, Combos y Notas.
 - **Notas**: con fecha. Las de días pasados son tu diario de entrenamiento; las de días futuros, recordatorios.
+- **Mantener en mente (Keep in mind)**: tarjetas dentro de tarjetas, sin límite de niveles. Adentro: técnicas y combos que ya tenés (o nuevos, solo con nombre y descripción) y notas.
 - **Login**: con Google o con email y contraseña. Cada usuario tiene su propia biblioteca.
 - **⋯ → Descargar respaldo**: guarda una copia de todo en un archivo.

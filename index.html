@@ -9,12 +9,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1014">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png?v=17">
-<link rel="apple-touch-icon" href="icon-192.png?v=17">
+<link rel="icon" href="icon-192.png?v=18">
+<link rel="apple-touch-icon" href="icon-192.png?v=18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -69,6 +69,7 @@
     <button data-go="videos"><span class="ti">🥋</span><span class="tl">Técnicas</span></button>
     <button data-go="combos"><span class="ti">🌳</span><span class="tl">Combos</span></button>
     <button data-go="notas"><span class="ti">📓</span><span class="tl">Notas</span></button>
+    <button data-go="mind"><span class="ti">🧠</span><span class="tl">En mente</span></button>
   </nav>
   <span class="spacer"></span>
   <button class="p" id="add">+ Técnica</button>
@@ -114,6 +115,11 @@
     <button class="hcard" data-go="notas">
       <span class="hic">📓</span>
       <span class="htx"><b>Notas</b><span id="hcNot" class="mut"></span></span>
+      <span class="harr">›</span>
+    </button>
+    <button class="hcard" data-go="mind">
+      <span class="hic">🧠</span>
+      <span class="htx"><b>Mantener en mente</b><span id="hcMind" class="mut"></span></span>
       <span class="harr">›</span>
     </button>
   </div>
@@ -163,6 +169,12 @@
   <div id="nlist"></div>
 </section>
 
+<!-- ===== Vista: mantener en mente (tarjetas dentro de tarjetas) ===== -->
+<section id="vMind" class="page mind" hidden>
+  <nav id="mcrumb" class="mcrumb" aria-label="Ubicación"></nav>
+  <div id="mlist"></div>
+</section>
+
 <!-- ===== Vista: administrador ===== -->
 <section id="vAdmin" class="page admin" hidden>
   <div class="nsec">
@@ -186,6 +198,7 @@
   <button data-go="videos"><span class="ti">🥋</span><span class="tl">Técnicas</span></button>
   <button data-go="combos"><span class="ti">🌳</span><span class="tl">Combos</span></button>
   <button data-go="notas"><span class="ti">📓</span><span class="tl">Notas</span></button>
+  <button data-go="mind"><span class="ti">🧠</span><span class="tl">En mente</span></button>
 </nav>
 </div>
 
@@ -311,6 +324,31 @@
   </form>
 </dialog>
 
+<!-- Mantener en mente: agregar / editar -->
+<dialog id="mdlg">
+  <form method="dialog" id="mform">
+    <h3 id="mdt">Agregar</h3>
+    <div id="mwhere" class="mut small"></div>
+    <div class="kinds k4" id="mkinds">
+      <button type="button" data-k="card"><span class="ki">📁</span><span>Tarjeta</span></button>
+      <button type="button" data-k="tech"><span class="ki">🥋</span><span>Técnica</span></button>
+      <button type="button" data-k="combo"><span class="ki">🌳</span><span>Combo</span></button>
+      <button type="button" data-k="note"><span class="ki">📝</span><span>Nota</span></button>
+    </div>
+    <div id="msrcw" class="seg msrc">
+      <button type="button" data-src="ref">De mis guardados</button>
+      <button type="button" data-src="new">Nuevo</button>
+    </div>
+    <div id="mrefw"><label for="mref" id="mrefl">Elegí</label><select id="mref"></select></div>
+    <div id="mtitlew"><label for="mtitle" id="mtitlel">Nombre</label><input id="mtitle"></div>
+    <div id="mtextw"><label for="mtext" id="mtextl">Nota</label><textarea id="mtext" rows="5"></textarea></div>
+    <div class="foot">
+      <button type="button" id="mdel" class="danger">Borrar</button>
+      <button type="button" id="mcx">Cancelar</button><button class="p">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Ver descripción -->
 <dialog id="dd">
   <h3 id="ddt"></h3>
@@ -334,6 +372,6 @@
 </dialog>
 
 <div id="toast"></div>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>

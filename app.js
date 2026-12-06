@@ -55,7 +55,7 @@ function localStore() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(K)); } catch (e) {}
   s = s || {};
-  s.clips ||= []; s.tax ||= []; s.combos ||= []; s.notes ||= [];
+  s.clips ||= []; s.tax ||= []; s.combos ||= []; s.notes ||= []; s.mind ||= [];
   let cb = () => {};
   const emit = () => { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} cb(structuredClone(s)); };
   return {
@@ -71,7 +71,10 @@ function localStore() {
     async nadd(d) { s.notes.push({ id: crypto.randomUUID(), ...d }); emit(); },
     async nupdate(id, p) { Object.assign(s.notes.find(x => x.id === id), p); emit(); },
     async ndel(id) { s.notes = s.notes.filter(x => x.id !== id); emit(); },
-    async importAll(j) { s = { clips: j.clips, tax: j.tax, combos: j.combos || [], notes: j.notes || [] }; emit(); },
+    async madd(d) { s.mind.push({ id: crypto.randomUUID(), ...d }); emit(); },
+    async mupdate(id, p) { Object.assign(s.mind.find(x => x.id === id), p); emit(); },
+    async mdel(ids) { s.mind = s.mind.filter(x => !ids.includes(x.id)); emit(); },
+    async importAll(j) { s = { clips: j.clips, tax: j.tax, combos: j.combos || [], notes: j.notes || [], mind: j.mind || [] }; emit(); },
   };
 }
 
@@ -173,14 +176,16 @@ async function firebaseStore() {
   const clipsCol = F.collection(db, base, 'clips');
   const combosCol = F.collection(db, base, 'combos');
   const notesCol = F.collection(db, base, 'notes');
+  const mindCol = F.collection(db, base, 'mind'); // Keep in mind: tarjetas y lo que hay adentro
   const taxDoc = F.doc(db, base, 'meta', 'tax');
-  const st = { clips: [], tax: [], combos: [], notes: [] };
+  const st = { clips: [], tax: [], combos: [], notes: [], mind: [] };
   return {
     mode: 'cloud', user: who, login, logout, admin,
     start(cb) {
       F.onSnapshot(clipsCol, q => { st.clips = q.docs.map(d => ({ id: d.id, ...d.data() })); cb({ ...st }); });
       F.onSnapshot(combosCol, q => { st.combos = q.docs.map(d => ({ id: d.id, ...d.data() })); cb({ ...st }); });
       F.onSnapshot(notesCol, q => { st.notes = q.docs.map(d => ({ id: d.id, ...d.data() })); cb({ ...st }); });
+      F.onSnapshot(mindCol, q => { st.mind = q.docs.map(d => ({ id: d.id, ...d.data() })); cb({ ...st }); });
       F.onSnapshot(taxDoc, d => { st.tax = d.exists() ? (d.data().positions || []) : []; cb({ ...st }); });
     },
     add: d => F.addDoc(clipsCol, d),
@@ -193,9 +198,12 @@ async function firebaseStore() {
     nadd: d => F.addDoc(notesCol, d),
     nupdate: (id, p) => F.updateDoc(F.doc(notesCol, id), p),
     ndel: id => F.deleteDoc(F.doc(notesCol, id)),
+    madd: d => F.addDoc(mindCol, d),
+    mupdate: (id, p) => F.updateDoc(F.doc(mindCol, id), p),
+    async mdel(ids) { const b = F.writeBatch(db); ids.forEach(id => b.delete(F.doc(mindCol, id))); await b.commit(); },
     async importAll(j) {
       await F.setDoc(taxDoc, { positions: j.tax });
-      const all = [...j.clips.map(c => [clipsCol, c]), ...(j.combos || []).map(c => [combosCol, c]), ...(j.notes || []).map(c => [notesCol, c])];
+      const all = [...j.clips.map(c => [clipsCol, c]), ...(j.combos || []).map(c => [combosCol, c]), ...(j.notes || []).map(c => [notesCol, c]), ...(j.mind || []).map(c => [mindCol, c])];
       for (let i = 0; i < all.length; i += 400) {
         const b = F.writeBatch(db);
         for (const [col, c] of all.slice(i, i + 400)) { const { id, ...d } = c; b.set(F.doc(col, id || crypto.randomUUID()), d); }
@@ -288,7 +296,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 function init() {
-  let data = { clips: [], tax: [], combos: [], notes: [] };
+  let data = { clips: [], tax: [], combos: [], notes: [], mind: [] };
   let sel = { pos: null, act: null, tec: null };
   const flt = { gi: null, fav: false, prac: false, train: false };
   const opened = new Set();
@@ -303,10 +311,17 @@ function init() {
     videos: { el: '#vVideos', title: 'Técnicas', add: '+ Técnica' },
     combos: { el: '#vCombos', title: 'Combos',   add: '+ Combo' },
     notas:  { el: '#vNotas',  title: 'Notas',    add: '+ Nota' },
+    mind:   { el: '#vMind',   title: 'Mantener en mente', add: '+ Agregar' },
     admin:  { el: '#vAdmin',  title: 'Usuarios', add: null },
   };
+  let mindCur = null; // tarjeta de Keep in mind abierta (null = primer nivel)
+  // v puede ser "mind/<id>" para entrar directo a una tarjeta (así el botón atrás sube un nivel)
   function setView(v, push = true) {
-    if (!VIEWS[v] || (v === 'admin' && !adminData)) v = 'home';
+    let [base, sub] = String(v || '').split('/');
+    if (!VIEWS[base] || (base === 'admin' && !adminData)) { base = 'home'; sub = null; }
+    if (base === 'mind') mindCur = sub && data.mind.some(m => m.id === sub) ? sub : (sub ? mindCur : null);
+    v = base;
+    const hash = base === 'mind' && mindCur ? 'mind/' + mindCur : base;
     view = v;
     for (const [k, o] of Object.entries(VIEWS)) $(o.el).hidden = k !== v;
     document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
@@ -314,21 +329,23 @@ function init() {
     $('#vtitle').textContent = t(VIEWS[v].title);
     $('#add').hidden = !VIEWS[v].add;
     $('#add').textContent = VIEWS[v].add ? t(VIEWS[v].add) : '';
-    if (push && location.hash !== '#' + v) history.pushState(null, '', v === 'home' ? location.pathname : '#' + v);
+    if (push && location.hash !== '#' + hash) history.pushState(null, '', v === 'home' ? location.pathname : '#' + hash);
     if (v === 'combos') renderCombos();
     if (v === 'notas') renderNotes();
     if (v === 'home') renderHome();
     if (v === 'admin') renderAdmin();
+    if (v === 'mind') renderMind();
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'combos') comboId = null;
+    if (b.dataset.go === 'mind') mindCur = null;
     setView(b.dataset.go);
   });
   // Botón "atrás" del celular: vuelve entre secciones en vez de salir de la app
   window.addEventListener('popstate', () => setView(location.hash.slice(1) || 'home', false));
-  $('#add').onclick = () => view === 'videos' ? openEd() : view === 'combos' ? openComboDlg() : view === 'notas' ? openNote() : null;
+  $('#add').onclick = () => view === 'videos' ? openEd() : view === 'combos' ? openComboDlg() : view === 'notas' ? openNote() : view === 'mind' ? openMindAdd() : null;
 
   /* =====================================================
      INICIO
@@ -340,6 +357,8 @@ function init() {
     $('#hcTec').textContent = plural(data.clips.length, '{n} técnica guardada', '{n} técnicas guardadas') + (tr ? t(' · {n} entrenando', { n: tr }) : '');
     $('#hcCom').textContent = data.combos.length ? plural(data.combos.length, '{n} combo', '{n} combos') : t('Armá cadenas de técnicas en árbol');
     const up = upcoming();
+    const mTop = data.mind.filter(m => !m.parent && m.kind === 'card').length;
+    $('#hcMind').textContent = data.mind.length ? plural(mTop, '{n} tarjeta', '{n} tarjetas') : t('Lo que querés tener presente, por posición');
     $('#hcNot').textContent = data.notes.length
       ? plural(data.notes.length, '{n} nota', '{n} notas') + (up.length ? ' · ' + plural(up.length, '{n} recordatorio', '{n} recordatorios') : '')
       : t('Diario de entrenamiento y recordatorios');
@@ -561,6 +580,7 @@ function init() {
     $('#crumb').textContent = [sel.pos || t('Todas las técnicas'), sel.act, sel.tec].filter(Boolean).join(' → ');
     if (view === 'combos') renderCombos();
     if (view === 'notas') renderNotes();
+    if (view === 'mind') renderMind();
     if (view === 'home') renderHome();
     const ae = document.activeElement;
     if (ae && ae.dataset && ae.dataset.note) return; // no pisar lo que estás escribiendo
@@ -1058,11 +1078,158 @@ function init() {
   };
 
   /* =====================================================
+     MANTENER EN MENTE (Keep in mind)
+     Tarjetas dentro de tarjetas, sin límite de niveles. Cada elemento es un documento con:
+     kind: 'card' (tarjeta) | 'tech' (técnica) | 'combo' | 'note' (nota)
+     parent: id de la tarjeta que lo contiene (null = primer nivel)
+     ref: id de una técnica o combo ya guardado (si no, es uno "nuevo" con title y text propios)
+     ===================================================== */
+  const MK = { card: '📁', tech: '🥋', combo: '🌳', note: '📝' };
+  const mindKids = pid => data.mind.filter(m => (m.parent || null) === (pid || null)).sort((a, b) => (a.added || 0) - (b.added || 0));
+  const mindPath = id => { const p = []; let m = data.mind.find(x => x.id === id); while (m) { p.unshift(m); const par = m.parent; m = par ? data.mind.find(x => x.id === par) : null; } return p; };
+  const mindDesc = id => { const out = [id]; for (let i = 0; i < out.length; i++) data.mind.filter(m => m.parent === out[i]).forEach(m => out.push(m.id)); return out; };
+  const refClip = m => m.kind === 'tech' && m.ref ? data.clips.find(x => x.id === m.ref) : null;
+  const refCombo = m => m.kind === 'combo' && m.ref ? data.combos.find(x => x.id === m.ref) : null;
+  function mindTitle(m) {
+    if (m.kind === 'tech' && m.ref) { const c = refClip(m); return c ? (c.title || c.ytTitle || c.tec || t('Sin título')) : t('(técnica borrada)'); }
+    if (m.kind === 'combo' && m.ref) { const c = refCombo(m); return c ? c.name : t('(combo borrado)'); }
+    if (m.kind === 'note') return m.text;
+    return m.title || t('Sin título');
+  }
+  function mindSub(m) {
+    if (m.kind === 'card') { const k = mindKids(m.id).length; return k ? t(k === 1 ? '{n} elemento' : '{n} elementos', { n: k }) : t('Vacía'); }
+    if (m.kind === 'tech' && m.ref) { const c = refClip(m); return c ? [c.pos, c.act, c.tec].filter(Boolean).join(' → ') + (hasVideo(c) ? ' · ▶' : '') : ''; }
+    if (m.kind === 'combo' && m.ref) { const c = refCombo(m); return c ? t('Desde {p} · {n} técnicas', { p: c.pos, n: Math.max(0, (c.nodes || []).length - 1) }) : ''; }
+    return m.kind !== 'note' ? (m.text || '') : '';
+  }
+  function renderMind() {
+    if (mindCur && !data.mind.some(m => m.id === mindCur)) mindCur = null;
+    const path = mindPath(mindCur);
+    $('#mcrumb').innerHTML = `<button data-mgo="">${t('Mantener en mente')}</button>`
+      + path.map(p => `<span class="sep">›</span><button data-mgo="${p.id}">${esc(p.title)}</button>`).join('');
+    const kids = mindKids(mindCur), cards = kids.filter(m => m.kind === 'card'), items = kids.filter(m => m.kind !== 'card');
+    let h = '';
+    if (cards.length) h += `<div class="mgrid">${cards.map(m => `<div class="mcard">
+        <button class="mopen" data-mopen="${m.id}"><span class="mic">📁</span><b>${esc(m.title)}</b><span class="mut small">${esc(mindSub(m))}</span></button>
+        <button class="medit" data-medit="${m.id}" aria-label="${t('Editar')}">✎</button></div>`).join('')}</div>`;
+    if (items.length) h += `<div class="mlist">${items.map(m => `<div class="mitem k-${m.kind}">
+        <button class="mopen" data-mopen="${m.id}"><span class="mic">${MK[m.kind]}</span><span class="mx"><span class="mt">${esc(mindTitle(m))}</span>${mindSub(m) ? `<span class="mut small ms">${esc(mindSub(m))}</span>` : ''}</span></button>
+        <button class="medit" data-medit="${m.id}" aria-label="${t('Editar')}">✎</button></div>`).join('')}</div>`;
+    if (!kids.length) h = `<div class="empty">${mindCur
+      ? t('Esta tarjeta está vacía. Tocá “+ Agregar” para sumar tarjetas, técnicas, combos o notas.')
+      : t('Armá tus tarjetas (por ejemplo Side control o Guardia cerrada) y adentro poné lo que querés tener presente.')}<br><br><button class="p" data-madd="1">${t('+ Agregar')}</button></div>`;
+    $('#mlist').innerHTML = h;
+  }
+  $('#vMind').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.mgo != null) setView(d.mgo ? 'mind/' + d.mgo : 'mind');
+    else if (d.madd) openMindAdd();
+    else if (d.medit) openMindEd(data.mind.find(m => m.id === d.medit));
+    else if (d.mopen) openMindItem(data.mind.find(m => m.id === d.mopen));
+  });
+  function openMindItem(m) {
+    if (!m) return;
+    if (m.kind === 'card') return setView('mind/' + m.id);
+    if (m.kind === 'tech' && m.ref) { const c = refClip(m); if (!c) return openMindEd(m); return hasVideo(c) ? playClip(c) : openEd({ id: c.id }); }
+    if (m.kind === 'combo' && m.ref) { const c = refCombo(m); if (!c) return openMindEd(m); comboId = c.id; return setView('combos'); }
+    // técnica o combo "nuevo", o una nota: se muestra su texto
+    $('#ddt').textContent = m.kind === 'note' ? t('Nota') : mindTitle(m);
+    $('#ddtx').textContent = m.kind === 'note' ? m.text : (m.text || t('Sin descripción.'));
+    $('#dded').onclick = () => { $('#dd').close(); openMindEd(m); };
+    $('#dd').showModal();
+  }
+
+  /* --- agregar / editar un elemento --- */
+  let mEd = null, mKind = 'card', mSrc = 'ref';
+  const refList = k => k === 'tech'
+    ? [...data.clips].sort((a, b) => (a.title || a.ytTitle || a.tec || '').localeCompare(b.title || b.ytTitle || b.tec || '')).map(c => [c.id, (c.title || c.ytTitle || c.tec || t('Sin título')) + (c.tec && c.title ? ' · ' + c.tec : '')])
+    : [...data.combos].sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name]);
+  function mindForm() {
+    document.querySelectorAll('#mkinds [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === mKind));
+    document.querySelectorAll('#msrcw [data-src]').forEach(b => b.classList.toggle('on', b.dataset.src === mSrc));
+    const refable = mKind === 'tech' || mKind === 'combo', useRef = refable && mSrc === 'ref';
+    $('#msrcw').hidden = !refable;
+    $('#mrefw').hidden = !useRef;
+    $('#mtitlew').hidden = useRef || mKind === 'note';
+    $('#mtextw').hidden = useRef || mKind === 'card';
+    if (useRef) {
+      const list = refList(mKind), keep = $('#mref').value;
+      $('#mref').innerHTML = list.length
+        ? list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')
+        : `<option value="">${t(mKind === 'tech' ? 'Todavía no tenés técnicas guardadas' : 'Todavía no tenés combos guardados')}</option>`;
+      const want = mEd && mEd.kind === mKind && mEd.ref ? mEd.ref : keep;
+      if (want && list.some(([v]) => v === want)) $('#mref').value = want;
+      $('#mrefl').textContent = t(mKind === 'tech' ? 'Elegí una de tus técnicas' : 'Elegí uno de tus combos');
+    }
+    $('#mtitlel').textContent = t(mKind === 'card' ? 'Nombre de la tarjeta' : mKind === 'tech' ? 'Nombre de la técnica' : 'Nombre del combo');
+    $('#mtitle').placeholder = t(mKind === 'card' ? 'Ej: Side control' : mKind === 'tech' ? 'Ej: Kimura' : 'Ej: Raspada y pasaje');
+    $('#mtextl').textContent = t(mKind === 'note' ? 'Nota' : 'Descripción (opcional)');
+  }
+  const mWhere = () => [t('Mantener en mente'), ...mindPath(mindCur).map(p => p.title)].join(' › ');
+  function openMindAdd() {
+    mEd = null; mKind = 'card'; mSrc = 'ref';
+    $('#mdt').textContent = t('Agregar');
+    $('#mwhere').textContent = t('En: {p}', { p: mWhere() });
+    $('#mkinds').hidden = false;
+    $('#mtitle').value = ''; $('#mtext').value = ''; $('#mref').innerHTML = '';
+    $('#mdel').hidden = true;
+    mindForm();
+    $('#mdlg').showModal();
+  }
+  function openMindEd(m) {
+    if (!m) return;
+    mEd = m; mKind = m.kind; mSrc = m.ref ? 'ref' : 'new';
+    $('#mdt').textContent = t('Editar');
+    $('#mwhere').textContent = t('En: {p}', { p: [t('Mantener en mente'), ...mindPath(m.parent).map(p => p.title)].join(' › ') });
+    $('#mkinds').hidden = true;
+    $('#mtitle').value = m.title || ''; $('#mtext').value = m.text || ''; $('#mref').innerHTML = '';
+    $('#mdel').hidden = false;
+    mindForm();
+    $('#mdlg').showModal();
+  }
+  document.querySelectorAll('#mkinds [data-k]').forEach(b => b.onclick = () => {
+    mKind = b.dataset.k;
+    // técnica o combo: si ya tenés guardados, arranca en "De mis guardados"; si no, en "Nuevo"
+    if (mKind === 'tech' || mKind === 'combo') mSrc = refList(mKind).length ? 'ref' : 'new';
+    mindForm();
+  });
+  document.querySelectorAll('#msrcw [data-src]').forEach(b => b.onclick = () => { mSrc = b.dataset.src; mindForm(); });
+  $('#mcx').onclick = () => $('#mdlg').close();
+  $('#mform').onsubmit = async e => {
+    e.preventDefault();
+    const useRef = (mKind === 'tech' || mKind === 'combo') && mSrc === 'ref';
+    const d = {
+      kind: mKind,
+      ref: useRef ? ($('#mref').value || null) : null,
+      title: useRef || mKind === 'note' ? '' : $('#mtitle').value.trim(),
+      text: useRef || mKind === 'card' ? '' : $('#mtext').value.trim(),
+    };
+    if (useRef && !d.ref) return alert(t('Elegí una opción de la lista, o tocá “Nuevo”.'));
+    if (!useRef && mKind !== 'note' && !d.title) return alert(t('Escribí un nombre.'));
+    if (mKind === 'note' && !d.text) return alert(t('Escribí la nota.'));
+    $('#mdlg').close();
+    try {
+      if (mEd) await store.mupdate(mEd.id, d);
+      else await store.madd({ ...d, parent: mindCur || null, added: Date.now() });
+      toast(t('Guardado'));
+    } catch (err) { alert(t('No se pudo guardar: {e}', { e: err.message })); }
+  };
+  $('#mdel').onclick = async () => {
+    const ids = mindDesc(mEd.id), extra = ids.length - 1, n = mindTitle(mEd);
+    const q = extra ? t('¿Borrar "{n}" y los {k} elementos que tiene adentro? Tus técnicas y combos guardados no se borran.', { n, k: extra }) : t('¿Borrar "{n}"?', { n });
+    if (!confirm(q)) return;
+    $('#mdlg').close();
+    await store.mdel(ids);
+    toast(t('Borrado'));
+  };
+
+  /* =====================================================
      RESPALDO
      ===================================================== */
   $('#exp').onclick = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ clips: data.clips, tax: data.tax, combos: data.combos, notes: data.notes }, null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ clips: data.clips, tax: data.tax, combos: data.combos, notes: data.notes, mind: data.mind }, null, 1)], { type: 'application/json' }));
     a.download = 'bjj-respaldo-' + new Date().toISOString().slice(0, 10) + '.json';
     a.click();
   };
@@ -1078,7 +1245,7 @@ function init() {
 
   /* ----- conectar datos (al final, cuando todo está definido) ----- */
   store.start(d => {
-    data = { clips: [], tax: [], combos: [], notes: [], ...d };
+    data = { clips: [], tax: [], combos: [], notes: [], mind: [], ...d };
     if (first) { setView(location.hash.slice(1) || 'home', false); }
     render();
     if (first) { first = false; handleShare(); }
