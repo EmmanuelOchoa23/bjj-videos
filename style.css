@@ -355,3 +355,54 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 
 /* Título del encabezado en una sola línea */
 @media(max-width:760px){.vtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}}
+
+/* ===== Íconos de línea (reemplazan a los emojis) ===== */
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.2em;flex-shrink:0}
+[data-ic]{display:inline-flex;align-items:center}
+/* barra de abajo y pestañas */
+.bottomnav .ti,.tabs .ti{filter:none!important;opacity:1!important}
+.bottomnav .ti .ico{width:23px;height:23px}
+.bottomnav button .ti{color:var(--mut)}
+.bottomnav button.on .ti{color:var(--ac)}
+.tabs .ti .ico{width:17px;height:17px}
+/* tarjetas del inicio */
+.hic{color:#9fb6ff}
+.hic .ico{width:24px;height:24px}
+/* selector de tipo (notas y "en mente") */
+.kinds .ki{filter:none!important;opacity:1!important;color:var(--mut)}
+.kinds .ki .ico{width:22px;height:22px}
+.kinds button.on .ki{color:var(--ac)}
+/* marcas de la lista de técnicas y sus botones */
+.head .mk{display:flex;gap:4px;align-items:center}
+.head .mk .ico{width:15px;height:15px}
+.act .tg .ico{width:17px;height:17px}
+.act .tg[data-tg=fav].on,.head .mk .ico:nth-child(n){color:inherit}
+.act .tg[data-tg=fav].on{color:var(--gold)}
+.act .tg[data-tg=prac].on{color:var(--ac)}
+.act .tg[data-tg=train].on{color:#ff8a4c}
+.chip .ico{width:15px;height:15px;margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:4px}
+.checks label .ico{width:16px;height:16px}
+.act button .ico,.person .pb .ico{width:16px;height:16px}
+/* reproductor en la miniatura */
+.th .pl .ico{width:46px;height:46px;fill:#fff;stroke:#fff;stroke-width:1;filter:drop-shadow(0 0 8px #000)}
+.novid span{display:inline-flex;align-items:center;gap:6px}
+/* combos: botones del cuadrito */
+.node .nb button{display:inline-flex;align-items:center;justify-content:center}
+.node .nb .ico{width:14px;height:14px}
+.node .nb button[data-nd=play] .ico{fill:currentColor}
+.chint [data-ic] .ico{width:14px;height:14px}
+/* notas fijas */
+.note.pinned .dt b .ico{width:24px;height:24px;color:var(--gold)}
+/* pantalla de espera y avisos del admin */
+.gic{color:#9fb6ff}
+.gic .ico{width:46px;height:46px;stroke-width:1.5}
+.adminbar .ico{width:19px;height:19px}
+/* "mantener en mente": la tarjeta ya no lleva ícono; los elementos llevan el suyo */
+.mcard .mopen{justify-content:flex-end;min-height:96px}
+.mitem .mic{color:#9fb6ff;display:inline-flex}
+.mitem .mic .ico{width:22px;height:22px}
+.mitem.k-note .mic{color:var(--gold)}
+#cdel .ico,.medit .ico{width:16px;height:16px}
+#yt{display:inline-flex;align-items:center;gap:4px}
+#yt .ico{width:15px;height:15px}

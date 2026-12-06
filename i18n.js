@@ -82,7 +82,7 @@ const EN = {
   'No encontré un link de YouTube o Instagram en lo compartido': "I couldn't find a YouTube or Instagram link in what you shared",
 
   // --- Reproductor ---
-  'Abrir en YouTube ↗': 'Open on YouTube ↗', 'Abrir en Instagram ↗': 'Open on Instagram ↗',
+  'Abrir en YouTube': 'Open on YouTube', 'Abrir en Instagram': 'Open on Instagram',
   ' · empieza en {t}': ' · starts at {t}', 'Descripción': 'Description', 'Escribí tus notas…': 'Write your notes…',
 
   // --- Combos ---
@@ -122,7 +122,7 @@ const EN = {
   'Ej: Siempre cerrar las rodillas en el triángulo.': 'E.g. Always squeeze the knees in the triangle.',
 
   // --- Mantener en mente (Keep in mind) ---
-  'Mantener en mente': 'Keep in mind', 'En mente': 'In mind', 'Ubicación': 'Location',
+  'Mantener en mente': 'Keep in mind', 'con video': 'with video', 'Favoritos': 'Favorites', 'Video (opcional)': 'Video (optional)', 'En mente': 'In mind', 'Ubicación': 'Location',
   '{n} tarjeta': '{n} card', '{n} tarjetas': '{n} cards', 'Lo que querés tener presente, por posición': 'What you want to keep in mind, by position',
   '{n} elemento': '{n} item', '{n} elementos': '{n} items', 'Vacía': 'Empty',
   '(técnica borrada)': '(deleted technique)', '(combo borrado)': '(deleted combo)', 'Sin descripción.': 'No description.',

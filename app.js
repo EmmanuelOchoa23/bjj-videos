@@ -1,5 +1,6 @@
 import { firebaseConfig } from './config.js';
 import { t, lang, locale, setLang, translateDOM } from './i18n.js';
+import { ic, paintIcons } from './icons.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,6 +9,7 @@ const GI = { gi: 'Gi', nogi: 'No-gi', ambos: 'Gi / No-gi' };
 const uid = () => crypto.randomUUID().slice(0, 8);
 
 /* Traduce los textos fijos de la página y conecta los botones de idioma (inicio y login) */
+paintIcons();
 translateDOM();
 document.querySelectorAll('[data-lang]').forEach(b => {
   b.classList.toggle('on', b.dataset.lang === lang);
@@ -255,12 +257,12 @@ if (!store.user) {
 } else if (store.gate) {
   /* Pantalla de espera: confirmar email, solicitud pendiente o rechazada */
   const G = {
-    verify:   { ic: '✉️', h: 'Confirmá tu email', p: 'Te mandamos un email a {e}. Tocá el link que viene adentro y después volvé acá y tocá "Ya lo confirmé". Si no lo ves, mirá en spam.' },
-    pending:  { ic: '⏳', h: 'Solicitud enviada', p: 'Tu cuenta ({e}) está esperando que el administrador la acepte. Cuando te acepte, volvé a abrir la app.' },
-    rejected: { ic: '🚫', h: 'Solicitud rechazada', p: 'El administrador no aceptó la cuenta {e}. Si creés que es un error, hablalo con él.' },
+    verify:   { ic: 'mail', h: 'Confirmá tu email', p: 'Te mandamos un email a {e}. Tocá el link que viene adentro y después volvé acá y tocá "Ya lo confirmé". Si no lo ves, mirá en spam.' },
+    pending:  { ic: 'clock', h: 'Solicitud enviada', p: 'Tu cuenta ({e}) está esperando que el administrador la acepte. Cuando te acepte, volvé a abrir la app.' },
+    rejected: { ic: 'ban', h: 'Solicitud rechazada', p: 'El administrador no aceptó la cuenta {e}. Si creés que es un error, hablalo con él.' },
   }[store.gate];
   $('#gate').hidden = false;
-  $('#gic').textContent = G.ic;
+  $('#gic').innerHTML = ic(G.ic);
   $('#gh').textContent = t(G.h);
   $('#gp').textContent = t(G.p, { e: store.user.email });
   $('#gcheck').textContent = t(store.gate === 'verify' ? 'Ya lo confirmé' : 'Revisar de nuevo');
@@ -381,8 +383,8 @@ function init() {
     $('#madmin').hidden = false;
     const n = pendingReqs().length;
     $('#hadmin').innerHTML = n
-      ? `<button class="adminbar alert" data-go="admin">🔔 <b>${t(n === 1 ? '{n} solicitud pendiente' : '{n} solicitudes pendientes', { n })}</b><span class="harr">›</span></button>`
-      : `<button class="adminbar" data-go="admin">👥 ${t('Usuarios autorizados')} <span class="mut">· ${adminData.allowed.length}</span><span class="harr">›</span></button>`;
+      ? `<button class="adminbar alert" data-go="admin">${ic('bell')} <b>${t(n === 1 ? '{n} solicitud pendiente' : '{n} solicitudes pendientes', { n })}</b><span class="harr">›</span></button>`
+      : `<button class="adminbar" data-go="admin">${ic('users')} ${t('Usuarios autorizados')} <span class="mut">· ${adminData.allowed.length}</span><span class="harr">›</span></button>`;
   }
   const personHTML = (name, email) => `<span class="px">${name ? `<b>${esc(name)}</b><span class="mut small">${esc(email)}</span>` : `<b>${esc(email)}</b>`}</span>`;
   function renderAdmin() {
@@ -390,10 +392,10 @@ function init() {
     const pend = pendingReqs(), rej = adminData.requests.filter(r => r.status === 'rejected');
     $('#areq').innerHTML = pend.length
       ? pend.map(r => `<div class="person">${personHTML(r.name, r.email)}
-          <span class="pb"><button class="p" data-acc="${r.uid}">✅ ${t('Aceptar')}</button><button data-rej="${r.uid}">❌ ${t('Rechazar')}</button></span></div>`).join('')
+          <span class="pb"><button class="p" data-acc="${r.uid}">${ic('check')} ${t('Aceptar')}</button><button data-rej="${r.uid}">${ic('x')} ${t('Rechazar')}</button></span></div>`).join('')
       : `<div class="mut small pempty">${t('No hay solicitudes pendientes.')}</div>`;
     $('#arej').innerHTML = rej.length ? `<h3>${t('Rechazadas')}</h3>` + rej.map(r => `<div class="person dim">${personHTML(r.name, r.email)}
-          <span class="pb"><button data-acc="${r.uid}">${t('Aceptar')}</button><button data-fgt="${r.uid}" title="${t('Borrar')}">🗑</button></span></div>`).join('') : '';
+          <span class="pb"><button data-acc="${r.uid}">${t('Aceptar')}</button><button data-fgt="${r.uid}" title="${t('Borrar')}">${ic('trash')}</button></span></div>`).join('') : '';
     const al = [...adminData.allowed].sort((a, b) => a.email.localeCompare(b.email));
     $('#aall').innerHTML = `<div class="person me">${personHTML('', store.admin.me)}<span class="badge">${t('Administrador')}</span></div>`
       + al.filter(a => a.email !== store.admin.me).map(a => `<div class="person">${personHTML(a.name, a.email)}
@@ -552,23 +554,23 @@ function init() {
     return `<div class="item ${open ? 'open' : ''}">
       <button class="head" data-open="${c.id}">
         <span class="hx"><span class="tt">${esc(c.title || c.ytTitle || t('Sin título'))}</span><span class="path">${esc(path)}</span></span>
-        <span class="mk">${c.fav ? '⭐' : ''}${c.prac ? '🔁' : ''}${c.train ? '🥋' : ''}</span><span class="chev">▸</span>
+        <span class="mk">${c.train ? ic('flame') : ''}${c.prac ? ic('repeat') : ''}${c.fav ? ic('star') : ''}</span><span class="chev">▸</span>
       </button>
       ${open ? `<div class="body">
         ${!hasVideo(c)
-          ? `<div class="novid"><span>🎬 ${t('Todavía sin video')}</span><button data-edit="${c.id}">${t('+ Agregar video')}</button></div>`
+          ? `<div class="novid"><span>${ic('film')} ${t('Todavía sin video')}</span><button data-edit="${c.id}">${t('+ Agregar video')}</button></div>`
           : c.ig
-          ? `<button class="th ig" data-play="${c.id}" aria-label="${t('Ver video de Instagram')}"><span class="igl">Instagram</span><span class="pl">▶</span></button>`
-          : `<button class="th" data-play="${c.id}" aria-label="${t('Ver video')}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${c.yt}/mqdefault.jpg"><span class="pl">▶</span>${c.start ? `<span class="t">${t('desde {t}', { t: fmtT(c.start) })}</span>` : ''}</button>`}
+          ? `<button class="th ig" data-play="${c.id}" aria-label="${t('Ver video de Instagram')}"><span class="igl">Instagram</span><span class="pl">${ic('play')}</span></button>`
+          : `<button class="th" data-play="${c.id}" aria-label="${t('Ver video')}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${c.yt}/mqdefault.jpg"><span class="pl">${ic('play')}</span>${c.start ? `<span class="t">${t('desde {t}', { t: fmtT(c.start) })}</span>` : ''}</button>`}
         <div><span class="badge">${GI[c.gi] || 'Gi'}</span>${c.ig ? ' <span class="badge">Instagram</span>' : ''}</div>
         <textarea data-note="${c.id}" rows="2" placeholder="${t('Notas…')}">${esc(c.notes)}</textarea>
         <div class="act">
-          <button class="tg ${c.fav ? 'on' : ''}" data-tg="fav" data-id="${c.id}" title="${t('Favorito')}">⭐</button>
-          <button class="tg ${c.prac ? 'on' : ''}" data-tg="prac" data-id="${c.id}" title="${t('Por practicar')}">🔁</button>
-          <button class="tg ${c.train ? 'on' : ''}" data-tg="train" data-id="${c.id}" title="${t('Entrenando')}">🥋</button>
+          <button class="tg ${c.fav ? 'on' : ''}" data-tg="fav" data-id="${c.id}" title="${t('Favorito')}">${ic('star')}</button>
+          <button class="tg ${c.prac ? 'on' : ''}" data-tg="prac" data-id="${c.id}" title="${t('Por practicar')}">${ic('repeat')}</button>
+          <button class="tg ${c.train ? 'on' : ''}" data-tg="train" data-id="${c.id}" title="${t('Entrenando')}">${ic('flame')}</button>
           ${hasVideo(c) ? `<button data-clip="${c.id}" title="${t('Guardar otra técnica del mismo video')}">${t('+ Recorte')}</button>` : ''}
           <button class="r" data-edit="${c.id}">${t('Editar')}</button>
-          <button data-del="${c.id}" title="${t('Borrar')}">🗑</button>
+          <button data-del="${c.id}" title="${t('Borrar')}">${ic('trash')}</button>
         </div>
       </div>` : ''}
     </div>`;
@@ -654,12 +656,12 @@ function init() {
     if (ig) {
       $('#plc').innerHTML = `<iframe class="ig" src="https://www.instagram.com/p/${ig}/embed/" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen scrolling="no"></iframe>`;
       $('#yt').href = `https://www.instagram.com/p/${ig}/`;
-      $('#yt').textContent = t('Abrir en Instagram ↗');
+      $('#yt').innerHTML = esc(t('Abrir en Instagram')) + ' ' + ic('external');
     } else {
       $('#pl').showModal(); // se abre antes para que el reproductor se arme adentro
       mountYt(yt, start || 0);
       $('#yt').href = `https://www.youtube.com/watch?v=${yt}&t=${start || 0}s`;
-      $('#yt').textContent = t('Abrir en YouTube ↗');
+      $('#yt').innerHTML = esc(t('Abrir en YouTube')) + ' ' + ic('external');
     }
     $('#plt').textContent = title || '';
     $('#plp').textContent = (path || '') + (start && !ig ? t(' · empieza en {t}', { t: fmtT(start) }) : '');
@@ -857,8 +859,8 @@ function init() {
       boxes += `<div class="node ${root ? 'root' : ''}" style="left:${x}px;top:${y}px">
         <div class="nm" title="${esc(n.name)}">${esc(n.name)}</div>
         <div class="nb">
-          <button data-nd="desc" data-n="${n.id}" class="${n.desc ? '' : 'off'}" title="${t('Descripción')}">📝</button>
-          ${hasVideo(n) ? `<button data-nd="play" data-n="${n.id}" title="${t('Ver video')}">▶</button>` : ''}
+          <button data-nd="desc" data-n="${n.id}" class="${n.desc ? '' : 'off'}" title="${t('Descripción')}">${ic('file')}</button>
+          ${hasVideo(n) ? `<button data-nd="play" data-n="${n.id}" title="${t('Ver video')}">${ic('play')}</button>` : ''}
           <button data-nd="edit" data-n="${n.id}" title="${t('Editar')}">✎</button>
           <button data-nd="add" data-n="${n.id}" title="${t('Agregar técnica que sigue')}">＋</button>
         </div></div>`;
@@ -998,7 +1000,7 @@ function init() {
 
   function noteHTML(n) {
     if (kindOf(n) === 'pinned') return `<button class="note pinned" data-nid="${n.id}">
-      <span class="dt"><b>📌</b><span>${t('Fija')}</span></span>
+      <span class="dt"><b>${ic('pin')}</b><span>${t('Fija')}</span></span>
       <span class="nx"><span class="tx">${esc(n.text)}</span></span></button>`;
     const td = today(), nxt = kindOf(n) === 'next';
     const cls = n.date === td ? 'today' : nxt && n.date > td ? 'future' : '';
@@ -1029,9 +1031,9 @@ function init() {
 
   let noteEditing = null, ntKind = 'done';
   const KIND_HINT = {
-    done: '🥋 Lo que entrenaste ese día.',
-    next: '📅 Un recordatorio para un entrenamiento que viene. Elegí el día.',
-    pinned: '📌 Siempre visible, sin fecha. Ideal para cosas que querés tener presentes.',
+    done: 'Lo que entrenaste ese día.',
+    next: 'Un recordatorio para un entrenamiento que viene. Elegí el día.',
+    pinned: 'Siempre visible, sin fecha. Ideal para cosas que querés tener presentes.',
   };
   const KIND_PH = {
     done: 'Qué entrenaste, qué salió, qué no…',
@@ -1084,7 +1086,7 @@ function init() {
      parent: id de la tarjeta que lo contiene (null = primer nivel)
      ref: id de una técnica o combo ya guardado (si no, es uno "nuevo" con title y text propios)
      ===================================================== */
-  const MK = { card: '📁', tech: '🥋', combo: '🌳', note: '📝' };
+  const MK = { card: ic('card'), tech: ic('technique'), combo: ic('combo'), note: ic('note') };
   const mindKids = pid => data.mind.filter(m => (m.parent || null) === (pid || null)).sort((a, b) => (a.added || 0) - (b.added || 0));
   const mindPath = id => { const p = []; let m = data.mind.find(x => x.id === id); while (m) { p.unshift(m); const par = m.parent; m = par ? data.mind.find(x => x.id === par) : null; } return p; };
   const mindDesc = id => { const out = [id]; for (let i = 0; i < out.length; i++) data.mind.filter(m => m.parent === out[i]).forEach(m => out.push(m.id)); return out; };
@@ -1098,7 +1100,7 @@ function init() {
   }
   function mindSub(m) {
     if (m.kind === 'card') { const k = mindKids(m.id).length; return k ? t(k === 1 ? '{n} elemento' : '{n} elementos', { n: k }) : t('Vacía'); }
-    if (m.kind === 'tech' && m.ref) { const c = refClip(m); return c ? [c.pos, c.act, c.tec].filter(Boolean).join(' → ') + (hasVideo(c) ? ' · ▶' : '') : ''; }
+    if (m.kind === 'tech' && m.ref) { const c = refClip(m); return c ? [c.pos, c.act, c.tec].filter(Boolean).join(' → ') + (hasVideo(c) ? ' · ' + t('con video') : '') : ''; }
     if (m.kind === 'combo' && m.ref) { const c = refCombo(m); return c ? t('Desde {p} · {n} técnicas', { p: c.pos, n: Math.max(0, (c.nodes || []).length - 1) }) : ''; }
     return m.kind !== 'note' ? (m.text || '') : '';
   }
@@ -1110,7 +1112,7 @@ function init() {
     const kids = mindKids(mindCur), cards = kids.filter(m => m.kind === 'card'), items = kids.filter(m => m.kind !== 'card');
     let h = '';
     if (cards.length) h += `<div class="mgrid">${cards.map(m => `<div class="mcard">
-        <button class="mopen" data-mopen="${m.id}"><span class="mic">📁</span><b>${esc(m.title)}</b><span class="mut small">${esc(mindSub(m))}</span></button>
+        <button class="mopen" data-mopen="${m.id}"><b>${esc(m.title)}</b><span class="mut small">${esc(mindSub(m))}</span></button>
         <button class="medit" data-medit="${m.id}" aria-label="${t('Editar')}">✎</button></div>`).join('')}</div>`;
     if (items.length) h += `<div class="mlist">${items.map(m => `<div class="mitem k-${m.kind}">
         <button class="mopen" data-mopen="${m.id}"><span class="mic">${MK[m.kind]}</span><span class="mx"><span class="mt">${esc(mindTitle(m))}</span>${mindSub(m) ? `<span class="mut small ms">${esc(mindSub(m))}</span>` : ''}</span></button>

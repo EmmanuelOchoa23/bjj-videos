@@ -9,12 +9,12 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1014">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png?v=18">
-<link rel="apple-touch-icon" href="icon-192.png?v=18">
+<link rel="icon" href="icon-192.png?v=19">
+<link rel="apple-touch-icon" href="icon-192.png?v=19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -65,11 +65,11 @@
   <button id="brandbtn" class="brandbtn" data-go="home" aria-label="Inicio"><img src="icon-192.png" alt=""><span>Second Brain</span></button>
   <h2 id="vtitle" class="vtitle"></h2>
   <nav class="tabs" id="tabs">
-    <button data-go="home"><span class="ti">🏠</span><span class="tl">Inicio</span></button>
-    <button data-go="videos"><span class="ti">🥋</span><span class="tl">Técnicas</span></button>
-    <button data-go="combos"><span class="ti">🌳</span><span class="tl">Combos</span></button>
-    <button data-go="notas"><span class="ti">📓</span><span class="tl">Notas</span></button>
-    <button data-go="mind"><span class="ti">🧠</span><span class="tl">En mente</span></button>
+    <button data-go="home"><span class="ti" data-ic="home"></span><span class="tl">Inicio</span></button>
+    <button data-go="videos"><span class="ti" data-ic="technique"></span><span class="tl">Técnicas</span></button>
+    <button data-go="combos"><span class="ti" data-ic="combo"></span><span class="tl">Combos</span></button>
+    <button data-go="notas"><span class="ti" data-ic="notes"></span><span class="tl">Notas</span></button>
+    <button data-go="mind"><span class="ti" data-ic="mind"></span><span class="tl">En mente</span></button>
   </nav>
   <span class="spacer"></span>
   <button class="p" id="add">+ Técnica</button>
@@ -77,7 +77,7 @@
     <summary class="btn" aria-label="Más opciones">⋯</summary>
     <div class="pop">
       <div id="who" class="mut"></div>
-      <button id="madmin" data-go="admin" hidden>👥 Usuarios autorizados</button>
+      <button id="madmin" data-go="admin" hidden><span data-ic="users"></span> Usuarios autorizados</button>
       <button id="exp">Descargar respaldo</button>
       <button id="imp">Cargar respaldo</button>
       <button id="out" hidden>Cerrar sesión</button>
@@ -103,22 +103,22 @@
   <div id="hnext"></div>
   <div class="hcards">
     <button class="hcard" data-go="videos">
-      <span class="hic">🥋</span>
+      <span class="hic" data-ic="technique"></span>
       <span class="htx"><b>Técnicas</b><span id="hcTec" class="mut"></span></span>
       <span class="harr">›</span>
     </button>
     <button class="hcard" data-go="combos">
-      <span class="hic">🌳</span>
+      <span class="hic" data-ic="combo"></span>
       <span class="htx"><b>Combos</b><span id="hcCom" class="mut"></span></span>
       <span class="harr">›</span>
     </button>
     <button class="hcard" data-go="notas">
-      <span class="hic">📓</span>
+      <span class="hic" data-ic="notes"></span>
       <span class="htx"><b>Notas</b><span id="hcNot" class="mut"></span></span>
       <span class="harr">›</span>
     </button>
     <button class="hcard" data-go="mind">
-      <span class="hic">🧠</span>
+      <span class="hic" data-ic="mind"></span>
       <span class="htx"><b>Mantener en mente</b><span id="hcMind" class="mut"></span></span>
       <span class="harr">›</span>
     </button>
@@ -140,9 +140,9 @@
       <div class="chips">
         <button class="chip" data-f="gi" data-v="gi">Gi</button>
         <button class="chip" data-f="gi" data-v="nogi">No-gi</button>
-        <button class="chip" data-f="train">🥋 Entrenando</button>
-        <button class="chip" data-f="prac">🔁 Por practicar</button>
-        <button class="chip" data-f="fav">⭐ Favoritos</button>
+        <button class="chip" data-f="train"><span data-ic="flame"></span> Entrenando</button>
+        <button class="chip" data-f="prac"><span data-ic="repeat"></span> Por practicar</button>
+        <button class="chip" data-f="fav"><span data-ic="star"></span> Favoritos</button>
       </div>
     </div>
     <div class="list" id="grid"></div>
@@ -157,9 +157,9 @@
       <button id="cback">← Combos</button>
       <div class="ctitle"><b id="cname"></b><span class="mut small" id="cinfo"></span></div>
       <button id="cren">Renombrar</button>
-      <button id="cdel" aria-label="Borrar combo">🗑</button>
+      <button id="cdel" aria-label="Borrar combo"><span data-ic="trash"></span></button>
     </div>
-    <div class="mut small chint">Tocá <b>＋</b> en un cuadrito para agregar la técnica que sigue. <b>📝</b> descripción · <b>▶</b> video · <b>✎</b> editar.</div>
+    <div class="mut small chint">Tocá <b>＋</b> en un cuadrito para agregar la técnica que sigue. <span data-ic="file"></span> descripción · <span data-ic="play"></span> video · <b>✎</b> editar.</div>
     <div id="diagram" class="diagram"></div>
   </div>
 </section>
@@ -194,11 +194,11 @@
 
 <!-- Barra inferior (celular) -->
 <nav class="bottomnav" id="bottomnav">
-  <button data-go="home"><span class="ti">🏠</span><span class="tl">Inicio</span></button>
-  <button data-go="videos"><span class="ti">🥋</span><span class="tl">Técnicas</span></button>
-  <button data-go="combos"><span class="ti">🌳</span><span class="tl">Combos</span></button>
-  <button data-go="notas"><span class="ti">📓</span><span class="tl">Notas</span></button>
-  <button data-go="mind"><span class="ti">🧠</span><span class="tl">En mente</span></button>
+  <button data-go="home"><span class="ti" data-ic="home"></span><span class="tl">Inicio</span></button>
+  <button data-go="videos"><span class="ti" data-ic="technique"></span><span class="tl">Técnicas</span></button>
+  <button data-go="combos"><span class="ti" data-ic="combo"></span><span class="tl">Combos</span></button>
+  <button data-go="notas"><span class="ti" data-ic="notes"></span><span class="tl">Notas</span></button>
+  <button data-go="mind"><span class="ti" data-ic="mind"></span><span class="tl">En mente</span></button>
 </nav>
 </div>
 
@@ -231,9 +231,9 @@
         <select id="gi"><option value="gi">Gi</option><option value="nogi">No-gi</option><option value="ambos">Ambos</option></select></div>
     </div>
     <div class="row checks">
-      <label><input type="checkbox" id="train"> 🥋 Entrenando</label>
-      <label><input type="checkbox" id="prac"> 🔁 Por practicar</label>
-      <label><input type="checkbox" id="fav"> ⭐ Favorito</label>
+      <label><input type="checkbox" id="train"> <span data-ic="flame"></span> Entrenando</label>
+      <label><input type="checkbox" id="prac"> <span data-ic="repeat"></span> Por practicar</label>
+      <label><input type="checkbox" id="fav"> <span data-ic="star"></span> Favorito</label>
     </div>
     <label for="notes">Notas</label>
     <textarea id="notes" rows="3" placeholder="Detalles, errores comunes, tips…"></textarea>
@@ -282,7 +282,7 @@
     <label for="nddesc">Descripción (con tus palabras)</label>
     <textarea id="nddesc" rows="5" placeholder="Cómo se hace, detalles, errores comunes…"></textarea>
     <details id="ndvid">
-      <summary>🎬 Video (opcional)</summary>
+      <summary><span data-ic="film"></span> Video (opcional)</summary>
       <label for="ndclip">Elegir de mis técnicas</label>
       <select id="ndclip"></select>
       <label for="ndurl">…o pegar un link de YouTube o Instagram</label>
@@ -306,9 +306,9 @@
     <h3 id="ntt">Nueva nota</h3>
     <label>Tipo de nota</label>
     <div class="kinds" id="ntkinds">
-      <button type="button" data-k="done"><span class="ki">🥋</span><span>Entrenado</span></button>
-      <button type="button" data-k="next"><span class="ki">📅</span><span>Próximo entrenamiento</span></button>
-      <button type="button" data-k="pinned"><span class="ki">📌</span><span>Nota fija</span></button>
+      <button type="button" data-k="done"><span class="ki" data-ic="checkCircle"></span><span>Entrenado</span></button>
+      <button type="button" data-k="next"><span class="ki" data-ic="calendar"></span><span>Próximo entrenamiento</span></button>
+      <button type="button" data-k="pinned"><span class="ki" data-ic="pin"></span><span>Nota fija</span></button>
     </div>
     <div id="ntdatew">
       <label for="ntdate">Fecha</label>
@@ -330,10 +330,10 @@
     <h3 id="mdt">Agregar</h3>
     <div id="mwhere" class="mut small"></div>
     <div class="kinds k4" id="mkinds">
-      <button type="button" data-k="card"><span class="ki">📁</span><span>Tarjeta</span></button>
-      <button type="button" data-k="tech"><span class="ki">🥋</span><span>Técnica</span></button>
-      <button type="button" data-k="combo"><span class="ki">🌳</span><span>Combo</span></button>
-      <button type="button" data-k="note"><span class="ki">📝</span><span>Nota</span></button>
+      <button type="button" data-k="card"><span class="ki" data-ic="card"></span><span>Tarjeta</span></button>
+      <button type="button" data-k="tech"><span class="ki" data-ic="technique"></span><span>Técnica</span></button>
+      <button type="button" data-k="combo"><span class="ki" data-ic="combo"></span><span>Combo</span></button>
+      <button type="button" data-k="note"><span class="ki" data-ic="note"></span><span>Nota</span></button>
     </div>
     <div id="msrcw" class="seg msrc">
       <button type="button" data-src="ref">De mis guardados</button>
@@ -365,13 +365,13 @@
   <label for="pln" id="plnl">Notas</label>
   <textarea id="pln" rows="3" placeholder="Escribí tus notas…"></textarea>
   <div class="foot">
-    <a id="yt" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+    <a id="yt" target="_blank" rel="noopener">Abrir en YouTube</a>
     <span id="plsaved" class="mut small"></span>
     <button id="plx">Cerrar</button>
   </div>
 </dialog>
 
 <div id="toast"></div>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body>
 </html>
