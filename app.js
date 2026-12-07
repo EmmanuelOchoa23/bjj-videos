@@ -436,7 +436,7 @@ function init() {
     data.tax.forEach((P, i) => {
       h += `<div class="n ${sel.pos === P.name && !sel.act ? 'on' : ''}" data-p="${i}"><span>${esc(P.name)}</span><span class="c">${count(c => c.pos === P.name)}</span></div>`;
       if (sel.pos !== P.name) return;
-      P.acts.forEach((a, j) => {
+      actsFor(P.name).forEach((a, j) => {
         h += `<div class="n l2 ${sel.act === a && !sel.tec ? 'on' : ''}" data-p="${i}" data-a="${j}"><span>${esc(a)}</span><span class="c">${count(c => c.pos === P.name && c.act === a)}</span></div>`;
         if (sel.act !== a) return;
         techs(P.name, a).forEach(x => {
@@ -465,11 +465,11 @@ function init() {
       if (i >= 0) {
         const P = data.tax[i];
         h += `<div class="mrow-l">${t('Acción')}</div><div class="hscroll">`
-          + P.acts.map((a, j) => pill(`data-mp="${i}" data-ma="${j}"`, a, count(c => c.pos === P.name && c.act === a), sel.act === a)).join('')
+          + actsFor(P.name).map((a, j) => pill(`data-mp="${i}" data-ma="${j}"`, a, count(c => c.pos === P.name && c.act === a), sel.act === a)).join('')
           + `<button class="pill add" data-newact="${i}">${t('＋ Acción')}</button></div>`;
         const ts = sel.act ? techs(P.name, sel.act) : [];
         if (ts.length) h += `<div class="mrow-l">${t('Técnica')}</div><div class="hscroll">`
-          + ts.map(x => pill(`data-mp="${i}" data-ma="${P.acts.indexOf(sel.act)}" data-mt="${esc(x)}"`, x, null, sel.tec === x)).join('') + `</div>`;
+          + ts.map(x => pill(`data-mp="${i}" data-ma="${actsFor(P.name).indexOf(sel.act)}" data-mt="${esc(x)}"`, x, null, sel.tec === x)).join('') + `</div>`;
       }
     }
     $('#mnav').innerHTML = h;
@@ -485,7 +485,7 @@ function init() {
     else if (d.newact) { const P = data.tax[d.newact]; const n = await newAct(P.name); if (n) sel = { pos: P.name, act: n, tec: null }; }
     else if (d.mp != null) {
       const P = data.tax[d.mp];
-      const act = d.ma != null ? P.acts[d.ma] : null, tec = d.mt || null;
+      const act = d.ma != null ? actsFor(P.name)[d.ma] : null, tec = d.mt || null;
       // Tocar de nuevo el que ya está elegido lo des-selecciona (vuelve un nivel)
       if (tec) sel = sel.tec === tec ? { pos: P.name, act, tec: null } : { pos: P.name, act, tec };
       else if (act) sel = sel.act === act && !sel.tec ? { pos: P.name, act: null, tec: null } : { pos: P.name, act, tec: null };
@@ -499,7 +499,7 @@ function init() {
     if (n.dataset.k === 'all') sel = { pos: null, act: null, tec: null };
     else {
       const P = data.tax[n.dataset.p];
-      sel = { pos: P.name, act: n.dataset.a != null ? P.acts[n.dataset.a] : null, tec: n.dataset.t || null };
+      sel = { pos: P.name, act: n.dataset.a != null ? actsFor(P.name)[n.dataset.a] : null, tec: n.dataset.t || null };
     }
     if (n.dataset.t || n.dataset.k) document.body.classList.remove('side');
     render();
@@ -509,19 +509,60 @@ function init() {
     if (document.body.classList.contains('side') && !e.target.closest('aside') && !e.target.closest('#menu')) document.body.classList.remove('side');
   });
 
+  /* Cuadro propio para escribir un nombre (reemplaza al prompt() del navegador,
+     que en Android se comporta mal cuando hay un formulario abierto) */
+  function ask(title, placeholder) {
+    return new Promise(res => {
+      const d = $('#askdlg');
+      let done = false;
+      const fin = v => { if (done) return; done = true; if (d.open) d.close(); res(v); };
+      $('#askt').textContent = title;
+      $('#askin').value = '';
+      $('#askin').placeholder = placeholder || '';
+      $('#askform').onsubmit = e => { e.preventDefault(); fin($('#askin').value.trim() || null); };
+      $('#askcx').onclick = () => fin(null);
+      d.onclose = () => fin(null);
+      d.showModal();
+      $('#askin').focus();
+    });
+  }
+  /* Guarda la lista de posiciones y acciones. Se actualiza en pantalla al instante
+     (sin esperar la respuesta de la nube) y avisa si la nube rechaza el cambio. */
+  async function saveTax(tax) {
+    data.tax = tax;
+    try { await store.saveTax(tax); return true; }
+    catch (err) { alert(t('No se pudo guardar: {e}', { e: err.message })); return false; }
+  }
+  /* Posiciones y acciones a ofrecer: las de la lista + las que ya usan tus técnicas
+     (así una acción guardada en una técnica siempre aparece para volver a usarla) */
+  function posNames() {
+    const a = data.tax.map(p => p.name);
+    data.clips.forEach(c => { if (c.pos && !a.includes(c.pos)) a.push(c.pos); });
+    return a;
+  }
+  function actsFor(pos) {
+    const P = data.tax.find(x => x.name === pos), a = P ? [...P.acts] : [];
+    data.clips.forEach(c => { if (c.pos === pos && c.act && !a.includes(c.act)) a.push(c.act); });
+    return a;
+  }
   async function newPos() {
-    const n = (prompt(t('Nombre de la nueva posición (ej: Guardia cerrada):')) || '').trim();
+    const n = (await ask(t('Nueva posición'), t('Ej: Guardia cerrada'))) || '';
     if (!n) return null;
-    if (data.tax.some(p => p.name.toLowerCase() === n.toLowerCase())) { toast(t('Esa posición ya existe')); return n; }
-    await store.saveTax([...data.tax, { name: n, acts: [...DEF_ACTS] }]);
-    toast(t('Posición creada'));
+    const same = posNames().find(p => p.toLowerCase() === n.toLowerCase());
+    if (same) { toast(t('Esa posición ya existe')); return same; }
+    if (await saveTax([...data.tax, { name: n, acts: [...DEF_ACTS] }])) toast(t('Posición creada'));
     return n;
   }
   async function newAct(pos) {
-    const n = (prompt(t('Nueva acción para "{p}" (ej: Pasaje):', { p: pos })) || '').trim();
+    const n = (await ask(t('Nueva acción para "{p}"', { p: pos }), t('Ej: Pasaje'))) || '';
     if (!n) return null;
-    const tax = data.tax.map(p => p.name === pos && !p.acts.includes(n) ? { ...p, acts: [...p.acts, n] } : p);
-    await store.saveTax(tax);
+    const same = actsFor(pos).find(a => a.toLowerCase() === n.toLowerCase());
+    if (same) return same; // ya existe (aunque esté escrita con otras mayúsculas): se usa esa
+    const has = data.tax.some(p => p.name === pos);
+    const tax = has
+      ? data.tax.map(p => p.name === pos ? { ...p, acts: [...actsFor(pos), n] } : p)
+      : [...data.tax, { name: pos, acts: [...actsFor(pos), n] }];
+    if (await saveTax(tax)) toast(t('Acción creada'));
     return n;
   }
   $('#newposside').onclick = newPos;
@@ -687,14 +728,15 @@ function init() {
      FORMULARIO AGREGAR / EDITAR TÉCNICA
      ===================================================== */
   function fillPos(p) {
-    $('#pos').innerHTML = data.tax.length ? data.tax.map(x => `<option>${esc(x.name)}</option>`).join('') : `<option value="">${t('— creá una posición con + —')}</option>`;
-    if (p && data.tax.some(x => x.name === p)) $('#pos').value = p;
+    const ps = posNames();
+    $('#pos').innerHTML = ps.length ? ps.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('') : `<option value="">${t('— creá una posición con + —')}</option>`;
+    if (p && ps.includes(p)) $('#pos').value = p;
     fillAct();
   }
   function fillAct(a) {
-    const P = data.tax.find(x => x.name === $('#pos').value);
-    $('#act').innerHTML = P ? P.acts.map(x => `<option>${esc(x)}</option>`).join('') : '';
-    if (a && P && P.acts.includes(a)) $('#act').value = a;
+    const acts = actsFor($('#pos').value);
+    $('#act').innerHTML = acts.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    if (a && acts.includes(a)) $('#act').value = a;
     $('#tecs').innerHTML = techs($('#pos').value, $('#act').value).map(x => `<option value="${esc(x)}">`).join('');
   }
   $('#pos').onchange = () => fillAct();

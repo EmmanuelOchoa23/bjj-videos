@@ -427,3 +427,7 @@ input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
   display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border:1px solid var(--bd);border-radius:99px;background:var(--bg2);font-size:14px}
 .row.checks>label:has(input:checked){border-color:var(--ac);background:var(--acbg)}
 .row.checks input[type=checkbox]{margin:0;width:16px;height:16px}
+
+/* Cuadro para escribir un nombre nuevo */
+.askdlg{width:min(380px,92vw)}
+.askdlg input{margin-top:10px}

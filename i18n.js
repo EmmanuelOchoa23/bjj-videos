@@ -121,6 +121,9 @@ const EN = {
   'Qué querés practicar ese día…': 'What you want to practice that day…',
   'Ej: Siempre cerrar las rodillas en el triángulo.': 'E.g. Always squeeze the knees in the triangle.',
 
+  // --- Posición / acción nueva ---
+  'Nueva acción para "{p}"': 'New action for "{p}"', 'Ej: Pasaje': 'E.g. Pass', 'Acción creada': 'Action created',
+
   // --- Mantener en mente (Keep in mind) ---
   'Mantener en mente': 'Keep in mind', 'con video': 'with video', 'Favoritos': 'Favorites', 'Video (opcional)': 'Video (optional)', 'En mente': 'In mind', 'Ubicación': 'Location',
   '{n} tarjeta': '{n} card', '{n} tarjetas': '{n} cards', 'Lo que querés tener presente, por posición': 'What you want to keep in mind, by position',
